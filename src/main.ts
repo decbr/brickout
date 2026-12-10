@@ -6,12 +6,20 @@ import { startLeaderboard, submitScore } from './scores.ts';
 
 const canvas = document.querySelector('canvas')!;
 const context = canvas.getContext('2d')!;
-const scoreElement = document.querySelector<HTMLParagraphElement>('#score')!;
+const scoreElement = document.querySelector<HTMLSpanElement>('#score')!;
 
 const longestFrameInSeconds = 0.05;
 const brokeOutMessage = 'YOU BROKE OUT.';
 const missedPaddleMessage = 'GAME OVER.';
-const gameOverFont = 'bold 32px monospace';
+const drawingColour = 'white';
+const headlineFont = '30px monospace';
+const subtitleFont = '16px monospace';
+const subtitleGap = 30;
+
+interface ScreenMessage {
+    headline: string;
+    subtitle: string;
+}
 
 function createGame() {
     return {
@@ -22,41 +30,43 @@ function createGame() {
 }
 
 let game = createGame();
-let gameOverMessage: string | null = null;
+let screenMessage: ScreenMessage | null = { headline: 'brickout', subtitle: 'press space to start' };
 
 function score() {
     return totalBricks - game.bricks.length;
 }
 
 function showScore() {
-    scoreElement.textContent = `score: ${score()}`;
+    scoreElement.textContent = String(score());
 }
 
-function endGame(message: string) {
-    gameOverMessage = message;
+function endGame(headline: string) {
+    screenMessage = { headline, subtitle: `score ${score()} - press space` };
     if (score() > 0) submitScore(score());
 }
 
 function playAgain() {
-    if (gameOverMessage === null) return;
+    if (screenMessage === null) return;
     game = createGame();
-    gameOverMessage = null;
+    screenMessage = null;
     showScore();
 }
 
-function drawGameOverMessage(message: string) {
-    context.font = gameOverFont;
+function drawScreenMessage(message: ScreenMessage) {
     context.textAlign = 'center';
-    context.textBaseline = 'middle';
-    context.fillText(message, canvas.width / 2, canvas.height / 2);
+    context.font = headlineFont;
+    context.fillText(message.headline, canvas.width / 2, canvas.height / 2);
+    context.font = subtitleFont;
+    context.fillText(message.subtitle, canvas.width / 2, canvas.height / 2 + subtitleGap);
 }
 
 function draw() {
     context.clearRect(0, 0, canvas.width, canvas.height);
+    context.fillStyle = drawingColour;
     drawBall(context, game.ball);
     drawPaddle(context, game.paddle);
     drawBricks(context, game.bricks);
-    if (gameOverMessage !== null) drawGameOverMessage(gameOverMessage);
+    if (screenMessage !== null) drawScreenMessage(screenMessage);
 }
 
 function update(secondsSinceLastFrame: number) {
@@ -80,7 +90,7 @@ function frame(currentTime: number) {
     const secondsSinceLastFrame = Math.min((currentTime - lastFrameTime) / 1000, longestFrameInSeconds);
     lastFrameTime = currentTime;
     draw();
-    if (gameOverMessage === null) update(secondsSinceLastFrame);
+    if (screenMessage === null) update(secondsSinceLastFrame);
     requestAnimationFrame(frame);
 }
 

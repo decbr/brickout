@@ -16,6 +16,7 @@ const scoresUrl = '/api/scores.php';
 const loginUrl = '/api/login.php';
 const logoutUrl = '/api/logout.php';
 const pollIntervalInMilliseconds = 5000;
+const leaderboardDownMessage = 'leaderboard isnt working right now';
 
 const playerElement = document.querySelector<HTMLParagraphElement>('#player')!;
 const leaderboardElement = document.querySelector<HTMLOListElement>('#leaderboard')!;
@@ -41,21 +42,32 @@ function createLink(text: string, href: string, opensInNewTab: boolean) {
 
 function showPlayer() {
     if (playerName === null) {
-        const prompt = unsavedScore > 0 ? `log in to save your score of ${unsavedScore}` : 'log in to get on the leaderboard';
-        playerElement.replaceChildren(createLink(prompt, loginUrl, true));
+        const reason = unsavedScore > 0 ? ` to save your score of ${unsavedScore}` : ' to get on the leaderboard';
+        playerElement.replaceChildren(createLink('log in', loginUrl, true), reason);
     } else {
-        playerElement.replaceChildren(`playing as ${playerName} `, createLink('log out', logoutUrl, false));
+        playerElement.replaceChildren(`playing as ${playerName} - `, createLink('log out', logoutUrl, false));
     }
+}
+
+function createRow(name: string, best?: number) {
+    const row = document.createElement('li');
+    row.textContent = name;
+    if (best !== undefined) {
+        const bestElement = document.createElement('span');
+        bestElement.textContent = String(best);
+        row.append(bestElement);
+    }
+    return row;
+}
+
+function showLeaderboardMessage(message: string) {
+    leaderboardElement.replaceChildren(createRow(message));
 }
 
 function showLeaderboard(leaderboard: LeaderboardResponse) {
     playerName = leaderboard.name;
-    const rows = leaderboard.scores.map((entry) => {
-        const row = document.createElement('li');
-        row.textContent = `${entry.name} - ${entry.best}`;
-        return row;
-    });
-    leaderboardElement.replaceChildren(...rows);
+    if (leaderboard.scores.length === 0) showLeaderboardMessage('no scores yet');
+    else leaderboardElement.replaceChildren(...leaderboard.scores.map((entry) => createRow(entry.name, entry.best)));
     showPlayer();
 }
 
@@ -86,11 +98,11 @@ async function saveUnsavedScoreOnceLoggedIn() {
 async function refreshLeaderboard() {
     try {
         const result = await requestLeaderboard();
-        if ('error' in result) return;
+        if ('error' in result) return showLeaderboardMessage(leaderboardDownMessage);
         showLeaderboard(result);
         await saveUnsavedScoreOnceLoggedIn();
     } catch {
-        return;
+        showLeaderboardMessage(leaderboardDownMessage);
     }
 }
 

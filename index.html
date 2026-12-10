@@ -1,24 +1,32 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-GB">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>brickout</title>
-    <style>
-      body { font-family: monospace; }
-      canvas { border: 1px solid; display: block; }
-      #leaderboard { padding-left: 2em; }
-    </style>
+    <link rel="stylesheet" href="/src/style.css" />
   </head>
   <body>
-    <div id="app">
-      <h1>brickout!</h1>
-      <canvas width="400" height="400"></canvas>
-      <p id="score"></p>
-      <p id="player"></p>
-      <ol id="leaderboard"></ol>
+    <h1>brickout!</h1>
+    <p>
+      UNBEATABLE brickout in typescript, no added dependencies!
+    </p>
+
+    <div class="wrap">
+      <div class="game">
+        <canvas width="400" height="400"></canvas>
+        <p class="score">score: <span id="score">0</span></p>
+        <p class="hint">use A/D to move, space to start</p>
+        <p id="player"></p>
+      </div>
+
+      <div class="board">
+        <h2>leaderboard</h2>
+        <ol id="leaderboard"><li>loading...</li></ol>
+      </div>
     </div>
+
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
