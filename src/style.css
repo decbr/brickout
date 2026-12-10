@@ -19,6 +19,11 @@ ol { margin: 0; padding-left: 2em; text-align: left; }
 ol li { padding: 4px 0; border-bottom: 1px solid #ddd; }
 ol li span { float: right; font-variant-numeric: tabular-nums; font-weight: 600; }
 a { display: inline-block; padding: 6px 0; }
+.more { margin: 1em 0; }
+.more ul { list-style: none; margin: 0; padding: 0; }
+.more a { display: inline; padding: 0; }
+.hint a { display: inline; padding: 0; }
+.source-link { color: inherit; }
 .doc-layout {
   max-width: 60rem; margin: 0 auto;
   display: grid; grid-template-columns: minmax(0, 1fr) 14rem; gap: 3rem; align-items: start;
