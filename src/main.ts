@@ -1,10 +1,12 @@
 import { bounceBallOffSideWalls, createBall, drawBall, isBallOutOfBottom, isBallOutOfTop, moveBall } from './ball.ts';
-import { breakFirstBrickHitByBall, createBricks, drawBricks } from './bricks.ts';
+import { breakFirstBrickHitByBall, createBricks, drawBricks, totalBricks } from './bricks.ts';
 import { heldDirection, listenForHeldKeys } from './keyboard.ts';
 import { bounceBallOffPaddle, createPaddle, drawPaddle, movePaddle } from './paddle.ts';
+import { startLeaderboard, submitScore } from './scores.ts';
 
 const canvas = document.querySelector('canvas')!;
 const context = canvas.getContext('2d')!;
+const scoreElement = document.querySelector<HTMLParagraphElement>('#score')!;
 
 const longestFrameInSeconds = 0.05;
 const brokeOutMessage = 'YOU BROKE OUT.';
@@ -22,10 +24,24 @@ function createGame() {
 let game = createGame();
 let gameOverMessage: string | null = null;
 
+function score() {
+    return totalBricks - game.bricks.length;
+}
+
+function showScore() {
+    scoreElement.textContent = `score: ${score()}`;
+}
+
+function endGame(message: string) {
+    gameOverMessage = message;
+    if (score() > 0) submitScore(score());
+}
+
 function playAgain() {
     if (gameOverMessage === null) return;
     game = createGame();
     gameOverMessage = null;
+    showScore();
 }
 
 function drawGameOverMessage(message: string) {
@@ -52,9 +68,10 @@ function update(secondsSinceLastFrame: number) {
     bounceBallOffSideWalls(ball, canvas.width);
     breakFirstBrickHitByBall(ball, bricks, previousCentreY);
     bounceBallOffPaddle(ball, paddle);
+    showScore();
 
-    if (isBallOutOfTop(ball)) gameOverMessage = brokeOutMessage;
-    if (isBallOutOfBottom(ball, canvas.height)) gameOverMessage = missedPaddleMessage;
+    if (isBallOutOfTop(ball)) endGame(brokeOutMessage);
+    else if (isBallOutOfBottom(ball, canvas.height)) endGame(missedPaddleMessage);
 }
 
 let lastFrameTime = performance.now();
@@ -72,4 +89,6 @@ window.addEventListener('keydown', (event) => {
     if (event.key === ' ') playAgain();
 });
 canvas.addEventListener('click', playAgain);
+showScore();
+startLeaderboard();
 requestAnimationFrame(frame);

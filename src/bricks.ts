@@ -8,6 +8,7 @@ export interface Brick {
 
 const brickColumns = 7;
 const brickRows = 5;
+export const totalBricks = brickColumns * brickRows;
 const brickWidth = 50;
 const brickHeight = 16;
 const brickGap = 4;
