@@ -19,3 +19,29 @@ ol { margin: 0; padding-left: 2em; text-align: left; }
 ol li { padding: 4px 0; border-bottom: 1px solid #ddd; }
 ol li span { float: right; font-variant-numeric: tabular-nums; font-weight: 600; }
 a { display: inline-block; padding: 6px 0; }
+.doc-layout {
+  max-width: 60rem; margin: 0 auto;
+  display: grid; grid-template-columns: minmax(0, 1fr) 14rem; gap: 3rem; align-items: start;
+}
+.doc { text-align: left; }
+.doc a { display: inline; padding: 0; }
+.doc h1 { text-align: center; }
+.doc h2 { margin-top: 1.5em; scroll-margin-top: 1rem; }
+.on-this-page {
+  position: sticky; top: 1.5rem; margin-top: 4.5rem;
+  text-align: left; border: 1px solid #ddd; border-radius: 8px; padding: 12px;
+}
+.on-this-page h2 {
+  margin: 0 0 8px 8px; font: 13px monospace; color: #555;
+}
+.on-this-page ul { list-style: none; margin: 0; padding: 0; }
+.on-this-page a {
+  display: block; padding: 4px 8px; border-radius: 4px;
+  color: inherit; text-decoration: none; font-size: 0.9rem;
+}
+.on-this-page a:hover { background: #f3f3f3; }
+.on-this-page a[aria-current] { background: #eee; font-weight: 600; }
+@media (max-width: 1023px) {
+  .doc-layout { display: block; max-width: 40rem; }
+  .on-this-page { display: none; }
+}
