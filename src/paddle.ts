@@ -10,7 +10,7 @@ export interface Paddle {
 const paddleWidth = 50;
 const paddleHeight = 10;
 const paddleDistanceFromBottom = 20;
-const paddleSpeed = 200;
+const paddleSpeed = 150;
 
 const paddleZones = [
     { upToHitPosition: 2 / 11, degreesFromStraightUp: -60 },
