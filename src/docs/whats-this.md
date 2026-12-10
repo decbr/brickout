@@ -4,7 +4,8 @@ Have you ever heard of unbeatable? It's a story-rhythm game from december 2025, 
 Come chapter two there is this notoriously difficult adaptation of the classic atari game, breakout. It's difficult 
 because the paddle moves slow, the ball bounces like a bitch, and the ball cannot bounce off of the top.
 
-You get an achievement for completing the game. Almost nobody has this achievement; including me...
+This site is absolutely easier than the original. You get an achievement for completing the minigame in unbeatable. 
+Almost nobody has this achievement; including me...
 
 I made this because I was so mad that I couldn't complete the original, I had to put my mind to something else, yet
 something still relevent. I hope you enjoy.
