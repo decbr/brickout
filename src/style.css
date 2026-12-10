@@ -16,7 +16,9 @@ canvas {
 #player { margin: 8px 0 0; }
 .board { width: min(100%, 320px); }
 ol { margin: 0; padding-left: 2em; text-align: left; }
+.board ol + h2 { margin-top: 24px; }
 ol li { padding: 4px 0; border-bottom: 1px solid #ddd; }
+ol li.message { list-style: none; opacity: 0.6; text-align: center; margin-left: -2em; border-bottom: none; }
 ol li span { float: right; font-variant-numeric: tabular-nums; font-weight: 600; }
 a { display: inline-block; padding: 6px 0; }
 .more { margin: 1em 0; }

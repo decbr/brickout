@@ -3,9 +3,15 @@ interface LeaderboardEntry {
     best: number;
 }
 
+interface Winner {
+    name: string;
+    first_won: string;
+}
+
 interface LeaderboardResponse {
     name: string | null;
     scores: LeaderboardEntry[];
+    winners: Winner[];
 }
 
 interface ErrorResponse {
@@ -19,10 +25,12 @@ const pollIntervalInMilliseconds = 5000;
 const leaderboardDownMessage = 'leaderboard isnt working right now';
 
 const playerElement = document.querySelector<HTMLParagraphElement>('#player')!;
-const leaderboardElement = document.querySelector<HTMLOListElement>('#leaderboard')!;
+const winnersElement = document.querySelector<HTMLOListElement>('#winners')!;
+const losersElement = document.querySelector<HTMLOListElement>('#losers')!;
 
 let playerName: string | null = null;
 let unsavedScore = 0;
+let unsavedWin = false;
 
 async function requestLeaderboard(options?: RequestInit): Promise<LeaderboardResponse | ErrorResponse> {
     const response = await fetch(scoresUrl, { credentials: 'same-origin', ...options });
@@ -42,67 +50,84 @@ function createLink(text: string, href: string, opensInNewTab: boolean) {
 
 function showPlayer() {
     if (playerName === null) {
-        const reason = unsavedScore > 0 ? ` to save your score of ${unsavedScore}` : ' to get on the leaderboard';
+        const reason = unsavedWin ? ' to save your win'
+            : unsavedScore > 0 ? ` to save your score of ${unsavedScore}`
+            : ' to get on the leaderboard';
         playerElement.replaceChildren(createLink('sign in with discord', loginUrl, true), reason);
     } else {
         playerElement.replaceChildren(`playing as ${playerName} - `, createLink('log out', logoutUrl, false));
     }
 }
 
-function createRow(name: string, best?: number) {
+function createRow(name: string, detail?: string) {
     const row = document.createElement('li');
     row.textContent = name;
-    if (best !== undefined) {
-        const bestElement = document.createElement('span');
-        bestElement.textContent = String(best);
-        row.append(bestElement);
+    if (detail !== undefined) {
+        const detailElement = document.createElement('span');
+        detailElement.textContent = detail;
+        row.append(detailElement);
     }
     return row;
 }
 
-function showLeaderboardMessage(message: string) {
-    leaderboardElement.replaceChildren(createRow(message));
+function createMessageRow(message: string) {
+    const row = createRow(message);
+    row.className = 'message';
+    return row;
+}
+
+function showRows(list: HTMLOListElement, rows: HTMLLIElement[], emptyMessage: string) {
+    list.replaceChildren(...(rows.length > 0 ? rows : [createMessageRow(emptyMessage)]));
+}
+
+function showLeaderboardsDown() {
+    winnersElement.replaceChildren(createMessageRow(leaderboardDownMessage));
+    losersElement.replaceChildren(createMessageRow(leaderboardDownMessage));
 }
 
 function showLeaderboard(leaderboard: LeaderboardResponse) {
     playerName = leaderboard.name;
-    if (leaderboard.scores.length === 0) showLeaderboardMessage('no scores yet');
-    else leaderboardElement.replaceChildren(...leaderboard.scores.map((entry) => createRow(entry.name, entry.best)));
+    showRows(winnersElement, leaderboard.winners.map((winner) => createRow(winner.name, winner.first_won)), 'nobody has won yet');
+    showRows(losersElement, leaderboard.scores.map((entry) => createRow(entry.name, String(entry.best))), 'no scores yet');
     showPlayer();
 }
 
-function keepUnsaved(score: number) {
+function keepUnsaved(score: number, won: boolean) {
     unsavedScore = Math.max(unsavedScore, score);
+    unsavedWin ||= won;
     showPlayer();
 }
 
-export async function submitScore(score: number) {
-    if (playerName === null) return keepUnsaved(score);
+export async function submitScore(score: number, won: boolean) {
+    if (playerName === null) return keepUnsaved(score, won);
 
     try {
-        const result = await requestLeaderboard({ method: 'POST', body: new URLSearchParams({ score: String(score) }) });
-        if ('error' in result) return keepUnsaved(score);
+        const body = new URLSearchParams({ score: String(score), won: won ? '1' : '0' });
+        const result = await requestLeaderboard({ method: 'POST', body });
+        if ('error' in result) return keepUnsaved(score, won);
         showLeaderboard(result);
     } catch {
-        keepUnsaved(score);
+        keepUnsaved(score, won);
     }
 }
 
 async function saveUnsavedScoreOnceLoggedIn() {
     if (playerName === null || unsavedScore === 0) return;
     const score = unsavedScore;
+    const won = unsavedWin;
     unsavedScore = 0;
-    await submitScore(score);
+    unsavedWin = false;
+    await submitScore(score, won);
 }
 
 async function refreshLeaderboard() {
     try {
         const result = await requestLeaderboard();
-        if ('error' in result) return showLeaderboardMessage(leaderboardDownMessage);
+        if ('error' in result) return showLeaderboardsDown();
         showLeaderboard(result);
         await saveUnsavedScoreOnceLoggedIn();
     } catch {
-        showLeaderboardMessage(leaderboardDownMessage);
+        showLeaderboardsDown();
     }
 }
 

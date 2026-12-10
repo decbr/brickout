@@ -12,11 +12,26 @@ function respond(int $status, array $body): never
     exit;
 }
 
-function save_score(mysqli $connection, int $player_id, int $score): void
+function save_score(mysqli $connection, int $player_id, int $score, bool $won): void
 {
-    $statement = mysqli_prepare($connection, 'INSERT INTO scores (player_id, score) VALUES (?, ?)');
-    mysqli_stmt_bind_param($statement, 'ii', $player_id, $score);
+    $statement = mysqli_prepare($connection, 'INSERT INTO scores (player_id, score, won) VALUES (?, ?, ?)');
+    $won_as_number = (int) $won;
+    mysqli_stmt_bind_param($statement, 'iii', $player_id, $score, $won_as_number);
     mysqli_stmt_execute($statement);
+}
+
+// Everyone who has won, earliest first, with the date of their first win.
+function winners(mysqli $connection): array
+{
+    $statement = mysqli_prepare($connection,
+        "SELECT players.display_name AS name, DATE_FORMAT(MIN(scores.created_at), '%e %b %Y') AS first_won
+         FROM scores JOIN players ON players.id = scores.player_id
+         WHERE scores.won
+         GROUP BY players.id, players.display_name
+         ORDER BY MIN(scores.created_at), name
+         LIMIT 10");
+    mysqli_stmt_execute($statement);
+    return mysqli_fetch_all(mysqli_stmt_get_result($statement), MYSQLI_ASSOC);
 }
 
 // Each player's best score only, top 10.
@@ -47,11 +62,13 @@ try {
         $score = filter_var($_POST['score'] ?? '', FILTER_VALIDATE_INT, [
             'options' => ['min_range' => 1, 'max_range' => MAXIMUM_SCORE],
         ]);
-        if ($score === false) respond(400, ['error' => "that score doesn't look right"]);
-        save_score($connection, $player_id, $score);
+        // Winning means breaking every brick, so only a full score can be a win.
+        $won = ($_POST['won'] ?? '') === '1';
+        if ($score === false || ($won && $score !== MAXIMUM_SCORE)) respond(400, ['error' => "that score doesn't look right"]);
+        save_score($connection, $player_id, $score, $won);
     }
 
-    respond(200, ['name' => $player_name, 'scores' => top_scores($connection)]);
+    respond(200, ['name' => $player_name, 'scores' => top_scores($connection), 'winners' => winners($connection)]);
 } catch (mysqli_sql_exception) {
     respond(500, ['error' => 'the leaderboard is down']);
 }

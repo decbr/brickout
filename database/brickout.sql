@@ -12,6 +12,10 @@ CREATE TABLE IF NOT EXISTS scores (
     id INT PRIMARY KEY AUTO_INCREMENT,
     player_id INT NOT NULL,
     score INT NOT NULL,
+    won BOOLEAN NOT NULL DEFAULT FALSE,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT scores_player FOREIGN KEY (player_id) REFERENCES players (id) ON DELETE CASCADE
 ) ENGINE = InnoDB;
+
+-- For a database made before wins were added.
+ALTER TABLE scores ADD COLUMN IF NOT EXISTS won BOOLEAN NOT NULL DEFAULT FALSE AFTER score;

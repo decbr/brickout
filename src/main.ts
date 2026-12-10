@@ -9,6 +9,7 @@ const context = canvas.getContext('2d')!;
 const scoreElement = document.querySelector<HTMLSpanElement>('#score')!;
 
 const longestFrameInSeconds = 0.05;
+const wonMessage = 'you won!!11!1!';
 const brokeOutMessage = 'YOU BROKE OUT.';
 const missedPaddleMessage = 'GAME OVER.';
 const drawingColour = 'white';
@@ -40,9 +41,9 @@ function showScore() {
     scoreElement.textContent = String(score());
 }
 
-function endGame(headline: string) {
+function endGame(headline: string, won = false) {
     screenMessage = { headline, subtitle: `score ${score()} - press space` };
-    if (score() > 0) submitScore(score());
+    if (score() > 0) submitScore(score(), won);
 }
 
 function playAgain() {
@@ -80,7 +81,8 @@ function update(secondsSinceLastFrame: number) {
     bounceBallOffPaddle(ball, paddle);
     showScore();
 
-    if (isBallOutOfTop(ball)) endGame(brokeOutMessage);
+    if (isBallOutOfTop(ball) && bricks.length === 0) endGame(wonMessage, true);
+    else if (isBallOutOfTop(ball)) endGame(brokeOutMessage);
     else if (isBallOutOfBottom(ball, canvas.height)) endGame(missedPaddleMessage);
 }
 

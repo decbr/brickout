@@ -28,9 +28,9 @@ If you scored before logging in, that score stays in your browser tab until you 
 
 ## Scores
 
-While you're logged in, each game you finish with at least one brick broken is saved: the score and when you got it.
+While you're logged in, each game you finish with at least one brick broken is saved: the score, whether you won, and when you got it.
 
-The leaderboard is public. It shows the display name and best score of the top 10 players. Your Discord user ID is never shown to anyone.
+The leaderboards are public. The winners board shows the display name of the first 10 players to win, and the date each first won. The losers board shows the display name and best score of the top 10 players. Your Discord user ID is never shown to anyone.
 
 ## Cookies
 
