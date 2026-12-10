@@ -3,7 +3,7 @@ export type Direction = -1 | 0 | 1;
 const heldKeys = new Set<string>();
 const leftKeys = ['arrowleft', 'a'];
 const rightKeys = ['arrowright', 'd'];
-const pageScrollingKeys = ['ArrowLeft', 'ArrowRight'];
+const pageScrollingKeys = ['ArrowLeft', 'ArrowRight', ' '];
 
 export function listenForHeldKeys(target: Window) {
     target.addEventListener('keydown', (event) => {

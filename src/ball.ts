@@ -30,8 +30,12 @@ export function bounceBallOffSideWalls(ball: Ball, canvasWidth: number) {
     if (ball.centreX > canvasWidth - ballRadius) ball.speedX = -Math.abs(ball.speedX);
 }
 
-export function isBallOutOfTopOrBottom(ball: Ball, canvasHeight: number) {
-    return ball.centreY - ballRadius <= 0 || ball.centreY + ballRadius >= canvasHeight;
+export function isBallOutOfTop(ball: Ball) {
+    return ball.centreY - ballRadius <= 0;
+}
+
+export function isBallOutOfBottom(ball: Ball, canvasHeight: number) {
+    return ball.centreY + ballRadius >= canvasHeight;
 }
 
 export function drawBall(context: CanvasRenderingContext2D, ball: Ball) {

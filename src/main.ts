@@ -1,4 +1,4 @@
-import { bounceBallOffSideWalls, createBall, drawBall, isBallOutOfTopOrBottom, moveBall } from './ball.ts';
+import { bounceBallOffSideWalls, createBall, drawBall, isBallOutOfBottom, isBallOutOfTop, moveBall } from './ball.ts';
 import { breakFirstBrickHitByBall, createBricks, drawBricks } from './bricks.ts';
 import { heldDirection, listenForHeldKeys } from './keyboard.ts';
 import { bounceBallOffPaddle, createPaddle, drawPaddle, movePaddle } from './paddle.ts';
@@ -7,6 +7,9 @@ const canvas = document.querySelector('canvas')!;
 const context = canvas.getContext('2d')!;
 
 const longestFrameInSeconds = 0.05;
+const brokeOutMessage = 'YOU BROKE OUT.';
+const missedPaddleMessage = 'GAME OVER.';
+const gameOverFont = 'bold 32px monospace';
 
 function createGame() {
     return {
@@ -17,12 +20,27 @@ function createGame() {
 }
 
 let game = createGame();
+let gameOverMessage: string | null = null;
+
+function playAgain() {
+    if (gameOverMessage === null) return;
+    game = createGame();
+    gameOverMessage = null;
+}
+
+function drawGameOverMessage(message: string) {
+    context.font = gameOverFont;
+    context.textAlign = 'center';
+    context.textBaseline = 'middle';
+    context.fillText(message, canvas.width / 2, canvas.height / 2);
+}
 
 function draw() {
     context.clearRect(0, 0, canvas.width, canvas.height);
     drawBall(context, game.ball);
     drawPaddle(context, game.paddle);
     drawBricks(context, game.bricks);
+    if (gameOverMessage !== null) drawGameOverMessage(gameOverMessage);
 }
 
 function update(secondsSinceLastFrame: number) {
@@ -35,7 +53,8 @@ function update(secondsSinceLastFrame: number) {
     breakFirstBrickHitByBall(ball, bricks, previousCentreY);
     bounceBallOffPaddle(ball, paddle);
 
-    if (isBallOutOfTopOrBottom(ball, canvas.height)) game = createGame();
+    if (isBallOutOfTop(ball)) gameOverMessage = brokeOutMessage;
+    if (isBallOutOfBottom(ball, canvas.height)) gameOverMessage = missedPaddleMessage;
 }
 
 let lastFrameTime = performance.now();
@@ -44,9 +63,13 @@ function frame(currentTime: number) {
     const secondsSinceLastFrame = Math.min((currentTime - lastFrameTime) / 1000, longestFrameInSeconds);
     lastFrameTime = currentTime;
     draw();
-    update(secondsSinceLastFrame);
+    if (gameOverMessage === null) update(secondsSinceLastFrame);
     requestAnimationFrame(frame);
 }
 
 listenForHeldKeys(window);
+window.addEventListener('keydown', (event) => {
+    if (event.key === ' ') playAgain();
+});
+canvas.addEventListener('click', playAgain);
 requestAnimationFrame(frame);
