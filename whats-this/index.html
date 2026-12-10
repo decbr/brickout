@@ -4,10 +4,13 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="darkreader-lock" /> <!-- tell the dark reader extension to keep off -->
     <title>what's this? - brickout</title>
     <link rel="stylesheet" href="/src/style.css" />
+    <script>if (localStorage.theme === 'dark') document.documentElement.dataset.theme = 'dark'</script>
   </head>
   <body>
+    <button class="theme-toggle" type="button" onclick="const d = document.documentElement; d.dataset.theme = localStorage.theme = d.dataset.theme === 'dark' ? 'light' : 'dark'">toggle dark mode</button>
     <div class="doc-layout">
       <main class="doc">
         <!-- doc: src/docs/whats-this.md -->
