@@ -43,7 +43,7 @@ function createLink(text: string, href: string, opensInNewTab: boolean) {
 function showPlayer() {
     if (playerName === null) {
         const reason = unsavedScore > 0 ? ` to save your score of ${unsavedScore}` : ' to get on the leaderboard';
-        playerElement.replaceChildren(createLink('log in', loginUrl, true), reason);
+        playerElement.replaceChildren(createLink('sign in with discord', loginUrl, true), reason);
     } else {
         playerElement.replaceChildren(`playing as ${playerName} - `, createLink('log out', logoutUrl, false));
     }
