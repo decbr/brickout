@@ -24,6 +24,28 @@ const paddleZones = [
     { upTo: 1, degreesFromUp: 60 },
 ];
 
+const brickColumns = 7;
+const brickRows = 5;
+const brickWidth = 50;
+const brickHeight = 16;
+const brickGap = 4;
+const brickTopOffset = 40;
+const brickLeftOffset = (canvas.width - brickColumns * brickWidth - (brickColumns - 1) * brickGap) / 2;
+
+function createBricks() {
+    const newBricks: { left: number; top: number }[] = [];
+    for (let row = 0; row < brickRows; row++) {
+        for (let column = 0; column < brickColumns; column++) {
+            newBricks.push({
+                left: brickLeftOffset + column * (brickWidth + brickGap),
+                top: brickTopOffset + row * (brickHeight + brickGap),
+            });
+        }
+    }
+    return newBricks;
+}
+
+let bricks = createBricks();
 let ballX = ballStartX;
 let ballY = ballStartY;
 let speedX = ballStartSpeedX;
@@ -51,6 +73,7 @@ function resetGame() {
     speedX = ballStartSpeedX;
     speedY = ballStartSpeedY;
     paddleX = (canvas.width - paddleWidth) / 2;
+    bricks = createBricks();
 }
 
 let lastFrameTime = performance.now();
@@ -67,18 +90,34 @@ function frame(currentTime: number) {
     context.fill();
 
     context.fillRect(paddleX, paddleTop, paddleWidth, paddleHeight);
+    for (const brick of bricks) context.fillRect(brick.left, brick.top, brickWidth, brickHeight);
 
     // move the paddle, stopping at the edges
     if (heldKeys.has('arrowleft') || heldKeys.has('a')) paddleX -= paddleSpeed * secondsSinceLastFrame;
     if (heldKeys.has('arrowright') || heldKeys.has('d')) paddleX += paddleSpeed * secondsSinceLastFrame;
     paddleX = Math.min(Math.max(paddleX, 0), canvas.width - paddleWidth);
 
+    const previousBallY = ballY;
     ballX += speedX * secondsSinceLastFrame;
     ballY += speedY * secondsSinceLastFrame;
 
     if (ballX < ballRadius) speedX = Math.abs(speedX);                  // hit left: go right
     if (ballX > canvas.width - ballRadius) speedX = -Math.abs(speedX);  // hit right: go left
-    if (ballY < ballRadius) speedY = Math.abs(speedY);                  // hit top: go down
+
+    // hit a brick: remove it and bounce away from it, one brick per frame
+    const hitBrickIndex = bricks.findIndex((brick) => {
+        const closestX = Math.min(Math.max(ballX, brick.left), brick.left + brickWidth);
+        const closestY = Math.min(Math.max(ballY, brick.top), brick.top + brickHeight);
+        return Math.hypot(ballX - closestX, ballY - closestY) < ballRadius;
+    });
+    if (hitBrickIndex !== -1) {
+        const brick = bricks[hitBrickIndex];
+        // was level with the brick last frame, so it came in from the side
+        const hitSide = previousBallY >= brick.top && previousBallY <= brick.top + brickHeight;
+        if (hitSide) speedX = ballX < brick.left + brickWidth / 2 ? -Math.abs(speedX) : Math.abs(speedX);
+        else speedY = ballY < brick.top + brickHeight / 2 ? -Math.abs(speedY) : Math.abs(speedY);
+        bricks.splice(hitBrickIndex, 1);
+    }
 
     // hit the paddle: bounce at the angle for where it landed, keeping the same speed
     const movingDown = speedY > 0;
@@ -93,7 +132,8 @@ function frame(currentTime: number) {
         ballY = paddleTop - ballRadius; // sit on the paddle so it can't hit twice
     }
 
-    if (ballY + ballRadius >= canvas.height) resetGame();
+    // out the top or bottom: game over, start again
+    if (ballY - ballRadius <= 0 || ballY + ballRadius >= canvas.height) resetGame();
 
     requestAnimationFrame(frame);
 }
