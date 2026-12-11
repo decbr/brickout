@@ -22,45 +22,67 @@ function save_score(mysqli $connection, int $player_id, int $score, bool $won, b
     mysqli_stmt_execute($statement);
 }
 
+const TOP_LIMIT = 10;
+const ALL_LIMIT = 1000;
+
 // replay is the first win of theirs that can be watched, or null if none can.
-function winners(mysqli $connection): array
+function winners(mysqli $connection, int $player_id, int $limit): array
 {
     $statement = mysqli_prepare($connection,
         "SELECT players.display_name AS name, DATE_FORMAT(MIN(scores.created_at), '%e %b %Y') AS first_won,
-                MIN(CASE WHEN scores.inputs IS NOT NULL THEN scores.id END) AS replay
+                MIN(CASE WHEN scores.inputs IS NOT NULL THEN scores.id END) AS replay,
+                players.id = ? AS mine
          FROM scores JOIN players ON players.id = scores.player_id
          WHERE scores.won
          GROUP BY players.id, players.display_name
          ORDER BY MIN(scores.created_at), name
-         LIMIT 10");
+         LIMIT ?");
+    mysqli_stmt_bind_param($statement, 'ii', $player_id, $limit);
     mysqli_stmt_execute($statement);
     $rows = mysqli_fetch_all(mysqli_stmt_get_result($statement), MYSQLI_ASSOC);
     return array_map(fn(array $row) => [
         'name' => $row['name'],
         'first_won' => $row['first_won'],
         'replay' => $row['replay'] === null ? null : (int) $row['replay'],
+        'mine' => (bool) $row['mine'],
     ], $rows);
 }
 
 // replay is the earliest game at their best score that can be watched, or null if none can.
-function top_scores(mysqli $connection): array
+function top_scores(mysqli $connection, int $player_id, int $limit): array
 {
     $statement = mysqli_prepare($connection,
         'SELECT players.display_name AS name, bests.best,
-                MIN(CASE WHEN scores.inputs IS NOT NULL THEN scores.id END) AS replay
+                MIN(CASE WHEN scores.inputs IS NOT NULL THEN scores.id END) AS replay,
+                players.id = ? AS mine
          FROM (SELECT player_id, MAX(score) AS best FROM scores GROUP BY player_id) AS bests
          JOIN scores ON scores.player_id = bests.player_id AND scores.score = bests.best
          JOIN players ON players.id = bests.player_id
          GROUP BY players.id, players.display_name, bests.best
          ORDER BY bests.best DESC, MIN(scores.created_at), name
-         LIMIT 10');
+         LIMIT ?');
+    mysqli_stmt_bind_param($statement, 'ii', $player_id, $limit);
     mysqli_stmt_execute($statement);
     $rows = mysqli_fetch_all(mysqli_stmt_get_result($statement), MYSQLI_ASSOC);
     return array_map(fn(array $row) => [
         'name' => $row['name'],
         'best' => (int) $row['best'],
         'replay' => $row['replay'] === null ? null : (int) $row['replay'],
+        'mine' => (bool) $row['mine'],
     ], $rows);
+}
+
+function best_score(mysqli $connection, int $player_id): ?array
+{
+    $statement = mysqli_prepare($connection,
+        "SELECT score, DATE_FORMAT(created_at, '%e %b %Y') AS played_on
+         FROM scores WHERE player_id = ?
+         ORDER BY score DESC, created_at
+         LIMIT 1");
+    mysqli_stmt_bind_param($statement, 'i', $player_id);
+    mysqli_stmt_execute($statement);
+    $row = mysqli_fetch_assoc(mysqli_stmt_get_result($statement));
+    return $row === null ? null : ['score' => (int) $row['score'], 'played_on' => $row['played_on']];
 }
 
 function saved_run(mysqli $connection, int $score_id): ?array
@@ -108,7 +130,16 @@ try {
     }
 
     $average = $player_id === null ? null : average_score($connection, $player_id);
-    respond(200, ['name' => $player_name, 'average' => $average, 'scores' => top_scores($connection), 'winners' => winners($connection)]);
+    $best = $player_id === null ? null : best_score($connection, $player_id);
+    $limit = isset($_GET['all']) ? ALL_LIMIT : TOP_LIMIT;
+    $mine_id = $player_id ?? 0;
+    respond(200, [
+        'name' => $player_name,
+        'average' => $average,
+        'best' => $best,
+        'scores' => top_scores($connection, $mine_id, $limit),
+        'winners' => winners($connection, $mine_id, $limit),
+    ]);
 } catch (mysqli_sql_exception) {
     respond(500, ['error' => 'the leaderboard is down']);
 }
