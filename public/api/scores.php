@@ -55,7 +55,7 @@ function top_scores(mysqli $connection, int $player_id, int $limit): array
         'SELECT players.display_name AS name, bests.best,
                 MIN(CASE WHEN scores.inputs IS NOT NULL THEN scores.id END) AS replay,
                 players.id = ? AS mine
-         FROM (SELECT player_id, MAX(score) AS best FROM scores GROUP BY player_id) AS bests
+         FROM (SELECT player_id, MAX(score) AS best FROM scores GROUP BY player_id HAVING MAX(won) = 0) AS bests
          JOIN scores ON scores.player_id = bests.player_id AND scores.score = bests.best
          JOIN players ON players.id = bests.player_id
          GROUP BY players.id, players.display_name, bests.best
