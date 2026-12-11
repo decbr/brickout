@@ -55,10 +55,12 @@ canvas, .touch-controls {
 .small[aria-pressed="true"] { background: var(--fg); border-color: var(--fg); color: var(--bg); }
 .small:disabled { opacity: 0.4; cursor: default; background: var(--bg); }
 .board { width: min(100%, 320px); }
-ol { margin: 0; padding-left: 2em; text-align: left; }
+ol { margin: 0; padding-left: 2em; text-align: left; list-style: none; counter-reset: place; }
 .board ol + h2 { margin-top: 24px; }
-ol li { padding: 4px 0; border-bottom: 1px solid var(--line); }
-ol li.message { list-style: none; opacity: 0.6; text-align: center; margin-left: -2em; border-bottom: none; }
+ol li { position: relative; padding: 4px 0; border-bottom: 1px solid var(--line); counter-increment: place; }
+ol li::before { content: counter(place) "."; position: absolute; top: 0; right: 100%; padding: 4px 0.3em 4px 0.5em; }
+ol li.message { opacity: 0.6; text-align: center; margin-left: -2em; border-bottom: none; counter-increment: none; }
+ol li.message::before { content: none; }
 ol li span { float: right; font-variant-numeric: tabular-nums; font-weight: 600; }
 a { display: inline-block; padding: 6px 0; }
 .more { margin: 1em 0; }
@@ -76,7 +78,8 @@ a { display: inline-block; padding: 6px 0; }
 @media (pointer: coarse) {
   .profile-toggle { top: 12px; right: auto; left: 16px; }
 }
-ol li.mine { background: var(--mine); border-radius: 4px; padding-left: 6px; padding-right: 6px; margin-left: -6px; margin-right: -6px; }
+ol li.mine { background: var(--mine); border-radius: 0 4px 4px 0; box-shadow: 0.5em 0 0 var(--mine); }
+ol li.mine::before { background: var(--mine); border-radius: 4px 0 0 4px; }
 .show-all { margin: 8px 0 0; font-size: 0.9rem; }
 .popup {
   width: min(100% - 32px, 320px); box-sizing: border-box; padding: 0;
