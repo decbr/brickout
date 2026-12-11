@@ -97,12 +97,12 @@ function saved_run(mysqli $connection, int $score_id): ?array
     return $row === null ? null : ['name' => $row['name'], 'score' => (int) $row['score'], 'inputs' => $row['inputs']];
 }
 
-function player_exists(mysqli $connection, int $player_id): bool
+function joined_on(mysqli $connection, int $player_id): ?string
 {
-    $statement = mysqli_prepare($connection, 'SELECT 1 FROM players WHERE id = ?');
+    $statement = mysqli_prepare($connection, "SELECT COALESCE(DATE_FORMAT(created_at, '%e %b %Y'), 'unknown') FROM players WHERE id = ?");
     mysqli_stmt_bind_param($statement, 'i', $player_id);
     mysqli_stmt_execute($statement);
-    return mysqli_fetch_row(mysqli_stmt_get_result($statement)) !== null;
+    return mysqli_fetch_row(mysqli_stmt_get_result($statement))[0] ?? null;
 }
 
 function average_score(mysqli $connection, int $player_id): ?float
@@ -121,7 +121,8 @@ $player_name = $_SESSION['player_name'] ?? null;
 try {
     $connection = connect_to_database();
 
-    if ($player_id !== null && !player_exists($connection, $player_id)) {
+    $joined = $player_id === null ? null : joined_on($connection, $player_id);
+    if ($player_id !== null && $joined === null) {
         end_session();
         $player_id = null;
         $player_name = null;
@@ -151,6 +152,7 @@ try {
         'name' => $player_name,
         'average' => $average,
         'best' => $best,
+        'joined' => $joined,
         'scores' => top_scores($connection, $mine_id, $limit),
         'winners' => winners($connection, $mine_id, $limit),
     ]);

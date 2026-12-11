@@ -38,7 +38,7 @@ While you're logged in, each game you finish with at least one brick broken is s
 
 The leaderboards are public. The winners board shows the display name of every player who has won, and the date each first won. The losers board shows the display name and best score of every player who hasn't won. The game page shows the top 10 of each, and the full leaderboard page shows everyone. Your Discord user ID is never shown to anyone.
 
-Your profile shows your average score and your best score, but only to you.
+Your profile shows when you joined, your average score and your best score, but only to you.
 
 Saved games can be watched back by anyone from the leaderboards, alongside your display name. Your moves are also how the server checks a score is real.
 

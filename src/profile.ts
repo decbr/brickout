@@ -7,6 +7,7 @@ interface Profile {
     name: string | null;
     average: number | null;
     best: BestScore | null;
+    joined: string | null;
 }
 
 interface ErrorResponse {
@@ -91,6 +92,7 @@ function showProfile(name: string, profile: Profile) {
     const stats = document.createElement('dl');
     stats.append(
         createStat('discord name', name),
+        createStat('joined', profile.joined ?? 'unknown'),
         createStat('average score', profile.average === null ? 'no games yet' : profile.average.toFixed(2)),
         createStat('best score', profile.best === null ? 'no games yet' : `${profile.best.score} on ${profile.best.played_on}`),
     );
