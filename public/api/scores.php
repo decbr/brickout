@@ -35,14 +35,16 @@ function winners(mysqli $connection): array
     return mysqli_fetch_all(mysqli_stmt_get_result($statement), MYSQLI_ASSOC);
 }
 
-// Each player's best score only, top 10.
+// Each player's best score only, top 10. Ties go to whoever reached that score first.
 function top_scores(mysqli $connection): array
 {
     $statement = mysqli_prepare($connection,
-        'SELECT players.display_name AS name, MAX(scores.score) AS best
-         FROM scores JOIN players ON players.id = scores.player_id
-         GROUP BY players.id, players.display_name
-         ORDER BY best DESC, name
+        'SELECT players.display_name AS name, bests.best
+         FROM (SELECT player_id, MAX(score) AS best FROM scores GROUP BY player_id) AS bests
+         JOIN scores ON scores.player_id = bests.player_id AND scores.score = bests.best
+         JOIN players ON players.id = bests.player_id
+         GROUP BY players.id, players.display_name, bests.best
+         ORDER BY bests.best DESC, MIN(scores.created_at), name
          LIMIT 10');
     mysqli_stmt_execute($statement);
     $rows = mysqli_fetch_all(mysqli_stmt_get_result($statement), MYSQLI_ASSOC);
