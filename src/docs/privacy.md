@@ -1,6 +1,6 @@
 # privacy policy
 
-Last updated: 10 December 2026
+Last updated: 11 December 2026
 
 Brickout is a small game based on the UNBEATABLE minigame of the same name, found in the rec room in chapter two. No ads, no analytics, no tracking, and nothing is sold. This page says exactly what it does keep, and why.
 
@@ -28,9 +28,16 @@ If you scored before logging in, that score stays in your browser tab until you 
 
 ## Scores
 
-While you're logged in, each game you finish with at least one brick broken is saved: the score, whether you won, and when you got it.
+While you're logged in, each game you finish with at least one brick broken is saved:
 
+- the score
+- whether you won
+- whether you played on mobile or desktop
+- your moves made and in what order
+- time/date played
 The leaderboards are public. The winners board shows the display name of the first 10 players to win, and the date each first won. The losers board shows the display name and best score of the top 10 players. Your Discord user ID is never shown to anyone.
+
+Saved games can be watched back by anyone from the leaderboards, alongside your display name. Your moves are also how the server checks a score is real.
 
 ## Cookies
 

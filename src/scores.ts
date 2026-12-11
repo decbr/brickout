@@ -1,11 +1,19 @@
 interface LeaderboardEntry {
     name: string;
     best: number;
+    replay: number | null;
 }
 
 interface Winner {
     name: string;
     first_won: string;
+    replay: number | null;
+}
+
+export interface Replay {
+    name: string;
+    score: number;
+    inputs: string;
 }
 
 interface LeaderboardResponse {
@@ -35,6 +43,8 @@ let unsavedScore = 0;
 let unsavedWin = false;
 let unsavedInputs = '';
 let unsavedMobile = false;
+let watchReplay: (replay: Replay) => void = () => {};
+let isPlaying: () => boolean = () => false;
 
 async function requestLeaderboard(options?: RequestInit): Promise<LeaderboardResponse | ErrorResponse> {
     const response = await fetch(scoresUrl, { credentials: 'same-origin', ...options });
@@ -64,12 +74,37 @@ function showPlayer() {
     }
 }
 
-function createRow(name: string, detail?: string) {
+async function spectate(replayId: number) {
+    if (isPlaying()) return;
+    try {
+        const result: Replay | ErrorResponse = await (await fetch(`${scoresUrl}?replay=${replayId}`, { credentials: 'same-origin' })).json();
+        if ('error' in result || isPlaying()) return;
+        watchReplay(result);
+    } catch {
+        // the leaderboard poll already shows when the server is down.
+    }
+}
+
+function createSpectateButton(replayId: number) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'small spectate';
+    button.textContent = 'spectate';
+    button.disabled = isPlaying();
+    button.addEventListener('click', () => {
+        button.blur();
+        spectate(replayId);
+    });
+    return button;
+}
+
+function createRow(name: string, detail?: string, replayId?: number | null) {
     const row = document.createElement('li');
     row.textContent = name;
     if (detail !== undefined) {
         const detailElement = document.createElement('span');
-        detailElement.textContent = detail;
+        if (replayId !== undefined && replayId !== null) detailElement.append(createSpectateButton(replayId), ' ');
+        detailElement.append(detail);
         row.append(detailElement);
     }
     return row;
@@ -93,8 +128,8 @@ function showLeaderboardsDown() {
 function showLeaderboard(leaderboard: LeaderboardResponse) {
     playerName = leaderboard.name;
     averageScore = leaderboard.average;
-    showRows(winnersElement, leaderboard.winners.map((winner) => createRow(winner.name, winner.first_won)), 'nobody has won yet');
-    showRows(losersElement, leaderboard.scores.map((entry) => createRow(entry.name, String(entry.best))), 'no scores yet');
+    showRows(winnersElement, leaderboard.winners.map((winner) => createRow(winner.name, winner.first_won, winner.replay)), 'nobody has won yet');
+    showRows(losersElement, leaderboard.scores.map((entry) => createRow(entry.name, String(entry.best), entry.replay)), 'no scores yet');
     showPlayer();
 }
 
@@ -144,7 +179,9 @@ async function refreshLeaderboard() {
     }
 }
 
-export function startLeaderboard() {
+export function startLeaderboard(onSpectate: (replay: Replay) => void, isPlayingNow: () => boolean) {
+    watchReplay = onSpectate;
+    isPlaying = isPlayingNow;
     refreshLeaderboard();
     setInterval(refreshLeaderboard, pollIntervalInMilliseconds);
 }

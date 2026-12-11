@@ -45,6 +45,15 @@ canvas, .touch-controls {
 .hint { margin: 0; font-size: 0.9rem; color: var(--muted); }
 #player { margin: 8px 0 0; line-height: 1.2; }
 #player br + a { padding-top: 0; }
+#watching { margin: 8px 0 0; }
+.small {
+  font: inherit; font-size: 0.8rem; font-weight: 400; line-height: 1.4;
+  padding: 1px 6px; border: 1px solid var(--line); border-radius: 4px;
+  background: var(--bg); color: var(--fg); cursor: pointer; vertical-align: middle;
+}
+.small:hover { background: var(--hover); }
+.small[aria-pressed="true"] { background: var(--fg); border-color: var(--fg); color: var(--bg); }
+.small:disabled { opacity: 0.4; cursor: default; background: var(--bg); }
 .board { width: min(100%, 320px); }
 ol { margin: 0; padding-left: 2em; text-align: left; }
 .board ol + h2 { margin-top: 24px; }

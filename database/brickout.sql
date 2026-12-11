@@ -14,6 +14,7 @@ CREATE TABLE IF NOT EXISTS scores (
     score INT NOT NULL,
     won BOOLEAN NOT NULL DEFAULT FALSE,
     mobile BOOLEAN NOT NULL DEFAULT FALSE,
+    inputs MEDIUMTEXT NULL,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT scores_player FOREIGN KEY (player_id) REFERENCES players (id) ON DELETE CASCADE
 ) ENGINE = InnoDB;
@@ -23,3 +24,7 @@ ALTER TABLE scores ADD COLUMN IF NOT EXISTS won BOOLEAN NOT NULL DEFAULT FALSE A
 
 -- For a database made before mobile was added. Older scores were all desktop.
 ALTER TABLE scores ADD COLUMN IF NOT EXISTS mobile BOOLEAN NOT NULL DEFAULT FALSE AFTER won;
+
+-- For a database made before spectating was added. Older scores have no inputs and can't be watched.
+-- MEDIUMTEXT because the 10-minute cap is 72,000 steps, too long for TEXT.
+ALTER TABLE scores ADD COLUMN IF NOT EXISTS inputs MEDIUMTEXT NULL AFTER mobile;

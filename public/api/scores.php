@@ -13,32 +13,41 @@ function respond(int $status, array $body): never
     exit;
 }
 
-function save_score(mysqli $connection, int $player_id, int $score, bool $won, bool $mobile): void
+function save_score(mysqli $connection, int $player_id, int $score, bool $won, bool $mobile, string $inputs): void
 {
-    $statement = mysqli_prepare($connection, 'INSERT INTO scores (player_id, score, won, mobile) VALUES (?, ?, ?, ?)');
+    $statement = mysqli_prepare($connection, 'INSERT INTO scores (player_id, score, won, mobile, inputs) VALUES (?, ?, ?, ?, ?)');
     $won_as_number = (int) $won;
     $mobile_as_number = (int) $mobile;
-    mysqli_stmt_bind_param($statement, 'iiii', $player_id, $score, $won_as_number, $mobile_as_number);
+    mysqli_stmt_bind_param($statement, 'iiiis', $player_id, $score, $won_as_number, $mobile_as_number, $inputs);
     mysqli_stmt_execute($statement);
 }
 
+// replay is the first win of theirs that can be watched, or null if none can.
 function winners(mysqli $connection): array
 {
     $statement = mysqli_prepare($connection,
-        "SELECT players.display_name AS name, DATE_FORMAT(MIN(scores.created_at), '%e %b %Y') AS first_won
+        "SELECT players.display_name AS name, DATE_FORMAT(MIN(scores.created_at), '%e %b %Y') AS first_won,
+                MIN(CASE WHEN scores.inputs IS NOT NULL THEN scores.id END) AS replay
          FROM scores JOIN players ON players.id = scores.player_id
          WHERE scores.won
          GROUP BY players.id, players.display_name
          ORDER BY MIN(scores.created_at), name
          LIMIT 10");
     mysqli_stmt_execute($statement);
-    return mysqli_fetch_all(mysqli_stmt_get_result($statement), MYSQLI_ASSOC);
+    $rows = mysqli_fetch_all(mysqli_stmt_get_result($statement), MYSQLI_ASSOC);
+    return array_map(fn(array $row) => [
+        'name' => $row['name'],
+        'first_won' => $row['first_won'],
+        'replay' => $row['replay'] === null ? null : (int) $row['replay'],
+    ], $rows);
 }
 
+// replay is the earliest game at their best score that can be watched, or null if none can.
 function top_scores(mysqli $connection): array
 {
     $statement = mysqli_prepare($connection,
-        'SELECT players.display_name AS name, bests.best
+        'SELECT players.display_name AS name, bests.best,
+                MIN(CASE WHEN scores.inputs IS NOT NULL THEN scores.id END) AS replay
          FROM (SELECT player_id, MAX(score) AS best FROM scores GROUP BY player_id) AS bests
          JOIN scores ON scores.player_id = bests.player_id AND scores.score = bests.best
          JOIN players ON players.id = bests.player_id
@@ -47,7 +56,23 @@ function top_scores(mysqli $connection): array
          LIMIT 10');
     mysqli_stmt_execute($statement);
     $rows = mysqli_fetch_all(mysqli_stmt_get_result($statement), MYSQLI_ASSOC);
-    return array_map(fn(array $row) => ['name' => $row['name'], 'best' => (int) $row['best']], $rows);
+    return array_map(fn(array $row) => [
+        'name' => $row['name'],
+        'best' => (int) $row['best'],
+        'replay' => $row['replay'] === null ? null : (int) $row['replay'],
+    ], $rows);
+}
+
+function saved_run(mysqli $connection, int $score_id): ?array
+{
+    $statement = mysqli_prepare($connection,
+        'SELECT players.display_name AS name, scores.score, scores.inputs
+         FROM scores JOIN players ON players.id = scores.player_id
+         WHERE scores.id = ? AND scores.inputs IS NOT NULL');
+    mysqli_stmt_bind_param($statement, 'i', $score_id);
+    mysqli_stmt_execute($statement);
+    $row = mysqli_fetch_assoc(mysqli_stmt_get_result($statement));
+    return $row === null ? null : ['name' => $row['name'], 'score' => (int) $row['score'], 'inputs' => $row['inputs']];
 }
 
 function average_score(mysqli $connection, int $player_id): ?float
@@ -68,12 +93,18 @@ if (session_status() === PHP_SESSION_ACTIVE) session_write_close();
 try {
     $connection = connect_to_database();
 
+    if (isset($_GET['replay'])) {
+        $run = is_string($_GET['replay']) ? saved_run($connection, (int) $_GET['replay']) : null;
+        if ($run === null) respond(404, ['error' => "that game can't be watched"]);
+        respond(200, $run);
+    }
+
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($player_id === null) respond(401, ['error' => 'log in to save your score']);
         $inputs = $_POST['inputs'] ?? '';
         $result = is_string($inputs) ? replay($inputs) : null;
         if ($result === null || $result['score'] === 0) respond(400, ['error' => "that score doesn't look right"]);
-        save_score($connection, $player_id, $result['score'], $result['won'], ($_POST['mobile'] ?? '') === '1');
+        save_score($connection, $player_id, $result['score'], $result['won'], ($_POST['mobile'] ?? '') === '1', $inputs);
     }
 
     $average = $player_id === null ? null : average_score($connection, $player_id);
