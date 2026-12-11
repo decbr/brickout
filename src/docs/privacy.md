@@ -35,7 +35,10 @@ While you're logged in, each game you finish with at least one brick broken is s
 - whether you played on mobile or desktop
 - your moves made and in what order
 - time/date played
-The leaderboards are public. The winners board shows the display name of the first 10 players to win, and the date each first won. The losers board shows the display name and best score of the top 10 players. Your Discord user ID is never shown to anyone.
+
+The leaderboards are public. The winners board shows the display name of every player who has won, and the date each first won. The losers board shows the display name and best score of every player. The game page shows the top 10 of each, and the full leaderboard page shows everyone. Your Discord user ID is never shown to anyone.
+
+Your profile shows your average score and your best score, but only to you.
 
 Saved games can be watched back by anyone from the leaderboards, alongside your display name. Your moves are also how the server checks a score is real.
 
@@ -47,11 +50,11 @@ It's HttpOnly so no script can read it, and it's deleted when you close your bro
 
 ## How long it's kept
 
-Your player record and scores stay until you ask me to remove them. Email me and I'll delete your record, which deletes all of your scores with it. Always no questions asked and no explanation needed.
+Your player record and scores stay until you remove them. Open your profile and press "delete account data" to delete your record and all of your scores straight away. Or email me and I'll do it for you. Always no questions asked and no explanation needed.
 
 ## Your rights
 
-Under UK GDPR and the Data Protection Act 2018 you can ask me to show you what I hold about you, correct it, delete it, or stop using it. The way to do any of that is to email me.
+Under UK GDPR and the Data Protection Act 2018 you can ask me to show you what I hold about you, correct it, delete it, or stop using it. You can delete everything yourself from your profile, and for anything else, email me.
 
 My lawful basis is consent when you choose to log in, and legitimate interests for the server logs that keep the site online and secure. If you're unhappy with how I've handled your data, you can complain to the [ICO](https://ico.org.uk/make-a-complaint/), though I'd rather you told me first so I can fix it.
 
