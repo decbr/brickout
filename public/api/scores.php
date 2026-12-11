@@ -97,6 +97,14 @@ function saved_run(mysqli $connection, int $score_id): ?array
     return $row === null ? null : ['name' => $row['name'], 'score' => (int) $row['score'], 'inputs' => $row['inputs']];
 }
 
+function player_exists(mysqli $connection, int $player_id): bool
+{
+    $statement = mysqli_prepare($connection, 'SELECT 1 FROM players WHERE id = ?');
+    mysqli_stmt_bind_param($statement, 'i', $player_id);
+    mysqli_stmt_execute($statement);
+    return mysqli_fetch_row(mysqli_stmt_get_result($statement)) !== null;
+}
+
 function average_score(mysqli $connection, int $player_id): ?float
 {
     $statement = mysqli_prepare($connection, 'SELECT ROUND(AVG(score), 2) AS average FROM scores WHERE player_id = ?');
@@ -109,11 +117,17 @@ function average_score(mysqli $connection, int $player_id): ?float
 resume_session_if_exists();
 $player_id = $_SESSION['player_id'] ?? null;
 $player_name = $_SESSION['player_name'] ?? null;
-// Release the session lock so a slow request doesn't hold up the next poll.
-if (session_status() === PHP_SESSION_ACTIVE) session_write_close();
 
 try {
     $connection = connect_to_database();
+
+    if ($player_id !== null && !player_exists($connection, $player_id)) {
+        end_session();
+        $player_id = null;
+        $player_name = null;
+    }
+    // Release the session lock so a slow request doesn't hold up the next poll.
+    if (session_status() === PHP_SESSION_ACTIVE) session_write_close();
 
     if (isset($_GET['replay'])) {
         $run = is_string($_GET['replay']) ? saved_run($connection, (int) $_GET['replay']) : null;
