@@ -31,6 +31,7 @@ export default defineConfig({
         main: 'index.html',
         privacy: 'privacy/index.html',
         whatsThis: 'whats-this/index.html',
+        leaderboard: 'leaderboard/index.html',
       },
     },
   },

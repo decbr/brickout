@@ -3,6 +3,7 @@ import { drawBricks } from './bricks.ts';
 import { createGame, directionFor, type Ending, inputFor, score, secondsPerStep, step } from './game.ts';
 import { heldDirection, listenForHeldKeys, listenForTouchButtons } from './keyboard.ts';
 import { drawPaddle } from './paddle.ts';
+import './profile.ts';
 import { type Replay, startLeaderboard, submitScore } from './scores.ts';
 
 const canvas = document.querySelector('canvas')!;
@@ -146,7 +147,7 @@ listenForTouchButtons(document.querySelectorAll<HTMLButtonElement>('.touch-contr
     playedOnTouch = true;
 });
 window.addEventListener('keydown', (event) => {
-    if (event.key === ' ') playAgain();
+    if (event.key === ' ' && document.querySelector('dialog[open]') === null) playAgain();
 });
 canvas.addEventListener('click', playAgain);
 for (const button of speedButtons) {

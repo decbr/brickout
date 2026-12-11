@@ -2,12 +2,14 @@ interface LeaderboardEntry {
     name: string;
     best: number;
     replay: number | null;
+    mine: boolean;
 }
 
 interface Winner {
     name: string;
     first_won: string;
     replay: number | null;
+    mine: boolean;
 }
 
 export interface Replay {
@@ -98,9 +100,10 @@ function createSpectateButton(replayId: number) {
     return button;
 }
 
-function createRow(name: string, detail?: string, replayId?: number | null) {
+function createRow(name: string, detail?: string, replayId?: number | null, mine = false) {
     const row = document.createElement('li');
     row.textContent = name;
+    if (mine) row.className = 'mine';
     if (detail !== undefined) {
         const detailElement = document.createElement('span');
         if (replayId !== undefined && replayId !== null) detailElement.append(createSpectateButton(replayId), ' ');
@@ -128,8 +131,8 @@ function showLeaderboardsDown() {
 function showLeaderboard(leaderboard: LeaderboardResponse) {
     playerName = leaderboard.name;
     averageScore = leaderboard.average;
-    showRows(winnersElement, leaderboard.winners.map((winner) => createRow(winner.name, winner.first_won, winner.replay)), 'nobody has won yet');
-    showRows(losersElement, leaderboard.scores.map((entry) => createRow(entry.name, String(entry.best), entry.replay)), 'no scores yet');
+    showRows(winnersElement, leaderboard.winners.map((winner) => createRow(winner.name, winner.first_won, winner.replay, winner.mine)), 'nobody has won yet');
+    showRows(losersElement, leaderboard.scores.map((entry) => createRow(entry.name, String(entry.best), entry.replay, entry.mine)), 'no scores yet');
     showPlayer();
 }
 

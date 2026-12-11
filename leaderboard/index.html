@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="darkreader-lock" />
+    <title>leaderboard - brickout</title>
+    <link rel="stylesheet" href="/src/style.css" />
+    <script>if (localStorage.theme === 'dark') document.documentElement.dataset.theme = 'dark'</script>
+  </head>
+  <body>
+    <button class="theme-toggle" type="button" onclick="const d = document.documentElement; d.dataset.theme = localStorage.theme = d.dataset.theme === 'dark' ? 'light' : 'dark'">toggle<br> dark mode</button>
+    <button class="profile-toggle" type="button">profile</button>
+    <dialog id="profile" class="popup" aria-label="profile"></dialog>
+    <h1>leaderboard</h1>
+
+    <div class="wrap">
+      <div class="board">
+        <h2>winners</h2>
+        <ol id="winners"><li class="message">loading...</li></ol>
+      </div>
+      <div class="board">
+        <h2>losers</h2>
+        <ol id="losers"><li class="message">loading...</li></ol>
+      </div>
+    </div>
+
+    <p><a href="/">back to brickout</a></p>
+    <script type="module" src="/src/leaderboard.ts"></script>
+  </body>
+</html>

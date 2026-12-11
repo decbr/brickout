@@ -11,6 +11,8 @@
   </head>
   <body>
     <button class="theme-toggle" type="button" onclick="const d = document.documentElement; d.dataset.theme = localStorage.theme = d.dataset.theme === 'dark' ? 'light' : 'dark'">toggle<br> dark mode</button>
+    <button class="profile-toggle" type="button">profile</button>
+    <dialog id="profile" class="popup" aria-label="profile"></dialog>
     <h1>brickout!</h1>
     <p>
       UNBEATABLE brickout in typescript, no added dependencies!
@@ -34,6 +36,7 @@
         <ol id="winners"><li class="message">loading...</li></ol>
         <h2>losers</h2>
         <ol id="losers"><li class="message">loading...</li></ol>
+        <p class="show-all"><a href="/leaderboard/" target="_blank">show all</a></p>
       </div>
     </div>
 
