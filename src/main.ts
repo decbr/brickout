@@ -1,7 +1,7 @@
 import { drawBall } from './ball.ts';
 import { drawBricks } from './bricks.ts';
 import { createGame, type Ending, inputFor, score, secondsPerStep, step } from './game.ts';
-import { heldDirection, listenForHeldKeys } from './keyboard.ts';
+import { heldDirection, listenForHeldKeys, listenForTouchButtons } from './keyboard.ts';
 import { drawPaddle } from './paddle.ts';
 import { startLeaderboard, submitScore } from './scores.ts';
 
@@ -26,7 +26,6 @@ interface ScreenMessage {
 const endingMessages: Record<Ending, string> = { won: wonMessage, brokeOut: brokeOutMessage, missed: missedPaddleMessage };
 
 let game = createGame(canvas.width, canvas.height);
-// One character per step, sent to the server so it can replay the game and work out the score itself.
 let inputs = '';
 let unsimulatedSeconds = 0;
 let screenMessage: ScreenMessage | null = { headline: 'brickout', subtitle: 'press space to start' };
@@ -93,6 +92,7 @@ function frame(currentTime: number) {
 }
 
 listenForHeldKeys(window);
+listenForTouchButtons(document.querySelectorAll<HTMLButtonElement>('.touch-controls button'));
 window.addEventListener('keydown', (event) => {
     if (event.key === ' ') playAgain();
 });

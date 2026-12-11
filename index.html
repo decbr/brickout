@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="darkreader-lock" /> <!-- tell the dark reader extension to keep off -->
+    <meta name="darkreader-lock" />
     <title>brickout</title>
     <link rel="stylesheet" href="/src/style.css" />
     <script>if (localStorage.theme === 'dark') document.documentElement.dataset.theme = 'dark'</script>
@@ -19,8 +19,12 @@
     <div class="wrap">
       <div class="game">
         <canvas width="400" height="400"></canvas>
+        <div class="touch-controls">
+          <button type="button" data-key="arrowleft" aria-label="move left">◀︎</button>
+          <button type="button" data-key="arrowright" aria-label="move right">▶︎</button>
+        </div>
         <p class="score">score: <span id="score">0</span></p>
-        <p class="hint">use A/D to move, space to start</p>
+        <p class="hint"><span class="keyboard-hint">use A/D to move, space to start</span><span class="touch-hint">hold ◀︎ ▶︎ to move, tap the game to start</span></p>
         <p id="player"></p>
       </div>
 

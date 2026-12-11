@@ -14,6 +14,25 @@ export function listenForHeldKeys(target: Window) {
     target.addEventListener('blur', () => heldKeys.clear());
 }
 
+export function listenForTouchButtons(buttons: Iterable<HTMLButtonElement>) {
+    for (const button of buttons) {
+        const key = button.dataset.key!;
+        const release = () => {
+            heldKeys.delete(key);
+            button.classList.remove('held');
+        };
+        button.addEventListener('pointerdown', (event) => {
+            button.setPointerCapture(event.pointerId);
+            heldKeys.add(key);
+            button.classList.add('held');
+        });
+        button.addEventListener('pointerup', release);
+        button.addEventListener('pointercancel', release);
+        button.addEventListener('lostpointercapture', release);
+        button.addEventListener('contextmenu', (event) => event.preventDefault());
+    }
+}
+
 function isAnyHeld(keys: string[]) {
     return keys.some((key) => heldKeys.has(key));
 }
