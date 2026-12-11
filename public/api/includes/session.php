@@ -30,3 +30,17 @@ function resume_session_if_exists(): bool
     session_start();
     return true;
 }
+
+function end_session(): void
+{
+    $_SESSION = [];
+    $cookie = session_get_cookie_params();
+    setcookie(session_name(), '', [
+        'expires' => time() - 3600,
+        'path' => $cookie['path'],
+        'httponly' => $cookie['httponly'],
+        'samesite' => $cookie['samesite'],
+        'secure' => $cookie['secure'],
+    ]);
+    session_destroy();
+}
