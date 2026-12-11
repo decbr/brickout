@@ -33,6 +33,7 @@ let playerName: string | null = null;
 let averageScore: number | null = null;
 let unsavedScore = 0;
 let unsavedWin = false;
+let unsavedInputs = '';
 
 async function requestLeaderboard(options?: RequestInit): Promise<LeaderboardResponse | ErrorResponse> {
     const response = await fetch(scoresUrl, { credentials: 'same-origin', ...options });
@@ -96,22 +97,26 @@ function showLeaderboard(leaderboard: LeaderboardResponse) {
     showPlayer();
 }
 
-function keepUnsaved(score: number, won: boolean) {
-    unsavedScore = Math.max(unsavedScore, score);
-    unsavedWin ||= won;
+// Keeps only the best unsaved game, since the server needs its inputs to replay it.
+function keepUnsaved(score: number, won: boolean, inputs: string) {
+    if (score > unsavedScore || (won && !unsavedWin)) {
+        unsavedScore = score;
+        unsavedWin = won;
+        unsavedInputs = inputs;
+    }
     showPlayer();
 }
 
-export async function submitScore(score: number, won: boolean) {
-    if (playerName === null) return keepUnsaved(score, won);
+// The server ignores the score shown here and replays the inputs to work it out itself.
+export async function submitScore(score: number, won: boolean, inputs: string) {
+    if (playerName === null) return keepUnsaved(score, won, inputs);
 
     try {
-        const body = new URLSearchParams({ score: String(score), won: won ? '1' : '0' });
-        const result = await requestLeaderboard({ method: 'POST', body });
-        if ('error' in result) return keepUnsaved(score, won);
+        const result = await requestLeaderboard({ method: 'POST', body: new URLSearchParams({ inputs }) });
+        if ('error' in result) return keepUnsaved(score, won, inputs);
         showLeaderboard(result);
     } catch {
-        keepUnsaved(score, won);
+        keepUnsaved(score, won, inputs);
     }
 }
 
@@ -119,9 +124,11 @@ async function saveUnsavedScoreOnceLoggedIn() {
     if (playerName === null || unsavedScore === 0) return;
     const score = unsavedScore;
     const won = unsavedWin;
+    const inputs = unsavedInputs;
     unsavedScore = 0;
     unsavedWin = false;
-    await submitScore(score, won);
+    unsavedInputs = '';
+    await submitScore(score, won, inputs);
 }
 
 async function refreshLeaderboard() {

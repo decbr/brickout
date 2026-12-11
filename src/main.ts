@@ -1,7 +1,8 @@
-import { bounceBallOffSideWalls, createBall, drawBall, isBallOutOfBottom, isBallOutOfTop, moveBall } from './ball.ts';
-import { breakFirstBrickHitByBall, createBricks, drawBricks, totalBricks } from './bricks.ts';
+import { drawBall } from './ball.ts';
+import { drawBricks } from './bricks.ts';
+import { createGame, type Ending, inputFor, score, secondsPerStep, step } from './game.ts';
 import { heldDirection, listenForHeldKeys } from './keyboard.ts';
-import { bounceBallOffPaddle, createPaddle, drawPaddle, movePaddle } from './paddle.ts';
+import { drawPaddle } from './paddle.ts';
 import { startLeaderboard, submitScore } from './scores.ts';
 
 const canvas = document.querySelector('canvas')!;
@@ -22,33 +23,29 @@ interface ScreenMessage {
     subtitle: string;
 }
 
-function createGame() {
-    return {
-        ball: createBall(),
-        paddle: createPaddle(canvas.width, canvas.height),
-        bricks: createBricks(canvas.width),
-    };
-}
+const endingMessages: Record<Ending, string> = { won: wonMessage, brokeOut: brokeOutMessage, missed: missedPaddleMessage };
 
-let game = createGame();
+let game = createGame(canvas.width, canvas.height);
+// One character per step, sent to the server so it can replay the game and work out the score itself.
+let inputs = '';
+let unsimulatedSeconds = 0;
 let screenMessage: ScreenMessage | null = { headline: 'brickout', subtitle: 'press space to start' };
 
-function score() {
-    return totalBricks - game.bricks.length;
-}
-
 function showScore() {
-    scoreElement.textContent = String(score());
+    scoreElement.textContent = String(score(game));
 }
 
-function endGame(headline: string, won = false) {
-    screenMessage = { headline, subtitle: `score ${score()} - press space` };
-    if (score() > 0) submitScore(score(), won);
+function endGame(ending: Ending) {
+    const finalScore = score(game);
+    screenMessage = { headline: endingMessages[ending], subtitle: `score ${finalScore} - press space` };
+    if (finalScore > 0) submitScore(finalScore, ending === 'won', inputs);
 }
 
 function playAgain() {
     if (screenMessage === null) return;
-    game = createGame();
+    game = createGame(canvas.width, canvas.height);
+    inputs = '';
+    unsimulatedSeconds = 0;
     screenMessage = null;
     showScore();
 }
@@ -71,19 +68,18 @@ function draw() {
 }
 
 function update(secondsSinceLastFrame: number) {
-    const { ball, paddle, bricks } = game;
-    movePaddle(paddle, heldDirection(), secondsSinceLastFrame, canvas.width);
-
-    const previousCentreY = ball.centreY;
-    moveBall(ball, secondsSinceLastFrame);
-    bounceBallOffSideWalls(ball, canvas.width);
-    breakFirstBrickHitByBall(ball, bricks, previousCentreY);
-    bounceBallOffPaddle(ball, paddle);
+    unsimulatedSeconds += secondsSinceLastFrame;
+    while (unsimulatedSeconds >= secondsPerStep) {
+        unsimulatedSeconds -= secondsPerStep;
+        const direction = heldDirection();
+        inputs += inputFor(direction);
+        const ending = step(game, direction);
+        if (ending !== null) {
+            showScore();
+            return endGame(ending);
+        }
+    }
     showScore();
-
-    if (isBallOutOfTop(ball) && bricks.length === 0) endGame(wonMessage, true);
-    else if (isBallOutOfTop(ball)) endGame(brokeOutMessage);
-    else if (isBallOutOfBottom(ball, canvas.height)) endGame(missedPaddleMessage);
 }
 
 let lastFrameTime = performance.now();

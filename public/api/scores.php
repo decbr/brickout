@@ -1,6 +1,7 @@
 <?php
 require __DIR__ . '/includes/config.php';
 require __DIR__ . '/includes/session.php';
+require __DIR__ . '/includes/replay.php';
 
 header('Content-Type: application/json');
 header('Cache-Control: no-store');
@@ -69,13 +70,11 @@ try {
 
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($player_id === null) respond(401, ['error' => 'log in to save your score']);
-        $score = filter_var($_POST['score'] ?? '', FILTER_VALIDATE_INT, [
-            'options' => ['min_range' => 1, 'max_range' => MAXIMUM_SCORE],
-        ]);
-        // Winning means breaking every brick, so only a full score can be a win.
-        $won = ($_POST['won'] ?? '') === '1';
-        if ($score === false || ($won && $score !== MAXIMUM_SCORE)) respond(400, ['error' => "that score doesn't look right"]);
-        save_score($connection, $player_id, $score, $won);
+        // The score comes from replaying the inputs, never from the browser.
+        $inputs = $_POST['inputs'] ?? '';
+        $result = is_string($inputs) ? replay($inputs) : null;
+        if ($result === null || $result['score'] === 0) respond(400, ['error' => "that score doesn't look right"]);
+        save_score($connection, $player_id, $result['score'], $result['won']);
     }
 
     $average = $player_id === null ? null : average_score($connection, $player_id);

@@ -1,7 +1,6 @@
 <?php
 require dirname(__DIR__, 3) . '/config.secret.php';
 
-const MAXIMUM_SCORE = 35;
 const DISCORD_USER_AGENT = 'Brickout/1.0';
 
 function connect_to_database(): mysqli

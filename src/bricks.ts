@@ -31,7 +31,10 @@ export function createBricks(canvasWidth: number): Brick[] {
 function ballTouchesBrick(ball: Ball, brick: Brick) {
     const closestX = clamp(ball.centreX, brick.left, brick.left + brickWidth);
     const closestY = clamp(ball.centreY, brick.top, brick.top + brickHeight);
-    return Math.hypot(ball.centreX - closestX, ball.centreY - closestY) < ballRadius;
+    const distanceX = ball.centreX - closestX;
+    const distanceY = ball.centreY - closestY;
+    // Squared, not Math.hypot, so the server replay matches bit for bit.
+    return distanceX * distanceX + distanceY * distanceY < ballRadius * ballRadius;
 }
 
 function wasLevelWithBrick(previousCentreY: number, brick: Brick) {
