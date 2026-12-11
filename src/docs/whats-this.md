@@ -18,7 +18,7 @@ Every brick you break is a point, and there are 35 of them. Same as the original
 Break a way through the bricks and it flies straight out: **YOU BROKE OUT.**, game over. Miss it with the paddle and 
 it's **GAME OVER.** too.
 
-To win, break every single brick, then break out the top.
+To win, break every single brick. The moment the last one goes, you've won.
 
 The bounce has nothing to do with how the ball comes in. It's all about where it lands on the paddle. The middle sends 
 it straight up, and the further out it lands, the harder it goes that way, up to 60° off the very edge. The ball never 

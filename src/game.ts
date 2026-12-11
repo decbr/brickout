@@ -31,8 +31,9 @@ export function step(game: Game, direction: Direction): Ending | null {
     moveBall(ball, secondsPerStep);
     bounceBallOffSideWalls(ball, game.width);
     breakFirstBrickHitByBall(ball, bricks, previousCentreY);
+    if (bricks.length === 0) return 'won';
     bounceBallOffPaddle(ball, paddle);
-    if (isBallOutOfTop(ball)) return bricks.length === 0 ? 'won' : 'brokeOut';
+    if (isBallOutOfTop(ball)) return 'brokeOut';
     if (isBallOutOfBottom(ball, game.height)) return 'missed';
     return null;
 }

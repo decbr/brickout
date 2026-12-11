@@ -109,13 +109,18 @@ function replay(string $inputs): ?array
             }
         }
 
+        if (count($bricks) === 0) {
+            if ($step !== $last_step) return null;
+            return ['score' => $total_bricks, 'won' => true];
+        }
+
         replay_bounce_off_paddle($ball, $paddle_left, $paddle_top);
 
         $out_of_top = $ball['y'] - BALL_RADIUS <= 0;
         $out_of_bottom = $ball['y'] + BALL_RADIUS >= REPLAY_HEIGHT;
         if ($out_of_top || $out_of_bottom) {
             if ($step !== $last_step) return null;
-            return ['score' => $total_bricks - count($bricks), 'won' => $out_of_top && count($bricks) === 0];
+            return ['score' => $total_bricks - count($bricks), 'won' => false];
         }
     }
     return null;
