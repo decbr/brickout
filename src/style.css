@@ -34,7 +34,9 @@ canvas, .touch-controls {
   transition: transform 60ms, background 60ms;
 }
 .touch-controls button.held { background: var(--current); transform: scale(0.96); }
+.theme-toggle br { display: none; }
 @media (pointer: coarse) {
+  .theme-toggle br { display: initial; }
   .touch-controls { display: grid; }
   .touch-hint { display: inline; }
   .keyboard-hint { display: none; }
