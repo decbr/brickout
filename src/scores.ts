@@ -97,7 +97,6 @@ function showLeaderboard(leaderboard: LeaderboardResponse) {
     showPlayer();
 }
 
-// Keeps only the best unsaved game, since the server needs its inputs to replay it.
 function keepUnsaved(score: number, won: boolean, inputs: string) {
     if (score > unsavedScore || (won && !unsavedWin)) {
         unsavedScore = score;
@@ -107,7 +106,6 @@ function keepUnsaved(score: number, won: boolean, inputs: string) {
     showPlayer();
 }
 
-// The server ignores the score shown here and replays the inputs to work it out itself.
 export async function submitScore(score: number, won: boolean, inputs: string) {
     if (playerName === null) return keepUnsaved(score, won, inputs);
 

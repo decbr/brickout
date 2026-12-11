@@ -12,8 +12,7 @@ const paddleHeight = 10;
 const paddleDistanceFromBottom = 20;
 const paddleSpeed = 150;
 
-// Bounce speeds are precomputed literals (ball speed hypot(180, 180) at -60..60 degrees from straight up)
-// so the server replay in public/api/includes/replay.php gets bit-identical results: sin/cos/hypot can differ between engines.
+// Precomputed, not sin/cos, so public/api/includes/replay.php matches bit for bit.
 const paddleZones = [
     { upToHitPosition: 2 / 11, speedX: -220.45407685048602, speedY: -127.27922061357859 },
     { upToHitPosition: 4 / 11, speedX: -163.62701196193572, speedY: -195.00307935109268 },

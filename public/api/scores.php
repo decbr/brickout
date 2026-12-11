@@ -21,7 +21,6 @@ function save_score(mysqli $connection, int $player_id, int $score, bool $won): 
     mysqli_stmt_execute($statement);
 }
 
-// Everyone who has won, earliest first, with the date of their first win.
 function winners(mysqli $connection): array
 {
     $statement = mysqli_prepare($connection,
@@ -35,7 +34,6 @@ function winners(mysqli $connection): array
     return mysqli_fetch_all(mysqli_stmt_get_result($statement), MYSQLI_ASSOC);
 }
 
-// Each player's best score only, top 10. Ties go to whoever reached that score first.
 function top_scores(mysqli $connection): array
 {
     $statement = mysqli_prepare($connection,
@@ -51,7 +49,6 @@ function top_scores(mysqli $connection): array
     return array_map(fn(array $row) => ['name' => $row['name'], 'best' => (int) $row['best']], $rows);
 }
 
-// Rounded to 2 decimal places; null when the player has no scores yet.
 function average_score(mysqli $connection, int $player_id): ?float
 {
     $statement = mysqli_prepare($connection, 'SELECT ROUND(AVG(score), 2) AS average FROM scores WHERE player_id = ?');
@@ -72,7 +69,6 @@ try {
 
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($player_id === null) respond(401, ['error' => 'log in to save your score']);
-        // The score comes from replaying the inputs, never from the browser.
         $inputs = $_POST['inputs'] ?? '';
         $result = is_string($inputs) ? replay($inputs) : null;
         if ($result === null || $result['score'] === 0) respond(400, ['error' => "that score doesn't look right"]);

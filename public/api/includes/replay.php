@@ -69,7 +69,6 @@ function replay_bounce_off_paddle(array &$ball, float $paddle_left, float $paddl
     $ball['y'] = $paddle_top - BALL_RADIUS;
 }
 
-// Returns null unless the inputs are a whole game: valid characters, and it ends on exactly the last one.
 function replay(string $inputs): ?array
 {
     $length = strlen($inputs);
