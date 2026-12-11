@@ -94,7 +94,8 @@ function showProfile(name: string, profile: Profile) {
         createStat('discord name', name),
         createStat('joined', profile.joined ?? 'unknown'),
         createStat('average score', profile.average === null ? 'no games yet' : profile.average.toFixed(2)),
-        createStat('best score', profile.best === null ? 'no games yet' : `${profile.best.score} on ${profile.best.played_on}`),
+        createStat('best score', profile.best === null ? 'no games yet' : String(profile.best.score)),
+        createStat('best score date', profile.best === null ? 'no games yet' : profile.best.played_on),
     );
     showDialog(
         createElementWithText('h2', 'profile'),
