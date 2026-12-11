@@ -63,14 +63,16 @@ if (!is_string($discord_id) || !preg_match('/^\d{1,20}$/', $discord_id)) return_
 $display_name = clean_display_name($user['global_name'] ?? null);
 if ($display_name === '') $display_name = clean_display_name($user['username'] ?? null);
 if ($display_name === '') $display_name = 'player';
+$username = clean_display_name($user['username'] ?? null);
+if ($username === '') $username = null;
 
 try {
     $connection = connect_to_database();
     // LAST_INSERT_ID(id) makes mysqli_insert_id return the existing row's id on an update.
     $statement = mysqli_prepare($connection,
-        'INSERT INTO players (discord_id, display_name) VALUES (?, ?)
-         ON DUPLICATE KEY UPDATE display_name = VALUES(display_name), id = LAST_INSERT_ID(id)');
-    mysqli_stmt_bind_param($statement, 'ss', $discord_id, $display_name);
+        'INSERT INTO players (discord_id, display_name, username) VALUES (?, ?, ?)
+         ON DUPLICATE KEY UPDATE display_name = VALUES(display_name), username = VALUES(username), id = LAST_INSERT_ID(id)');
+    mysqli_stmt_bind_param($statement, 'sss', $discord_id, $display_name, $username);
     mysqli_stmt_execute($statement);
     $player_id = mysqli_insert_id($connection);
 } catch (mysqli_sql_exception) {

@@ -6,6 +6,10 @@ require __DIR__ . '/includes/replay.php';
 header('Content-Type: application/json');
 header('Cache-Control: no-store');
 
+const SHOWN_NAME = "CASE WHEN players.username IS NOT NULL
+        AND (SELECT COUNT(*) FROM players AS others WHERE others.display_name = players.display_name) > 1
+    THEN CONCAT(players.display_name, ' (@', players.username, ')') ELSE players.display_name END";
+
 function respond(int $status, array $body): never
 {
     http_response_code($status);
@@ -29,12 +33,12 @@ const ALL_LIMIT = 1000;
 function winners(mysqli $connection, int $player_id, int $limit): array
 {
     $statement = mysqli_prepare($connection,
-        "SELECT players.display_name AS name, DATE_FORMAT(MIN(scores.created_at), '%e %b %Y') AS first_won,
+        "SELECT " . SHOWN_NAME . " AS name, DATE_FORMAT(MIN(scores.created_at), '%e %b %Y') AS first_won,
                 MIN(CASE WHEN scores.inputs IS NOT NULL THEN scores.id END) AS replay,
                 players.id = ? AS mine
          FROM scores JOIN players ON players.id = scores.player_id
          WHERE scores.won
-         GROUP BY players.id, players.display_name
+         GROUP BY players.id, players.display_name, players.username
          ORDER BY MIN(scores.created_at), name
          LIMIT ?");
     mysqli_stmt_bind_param($statement, 'ii', $player_id, $limit);
@@ -52,13 +56,13 @@ function winners(mysqli $connection, int $player_id, int $limit): array
 function top_scores(mysqli $connection, int $player_id, int $limit): array
 {
     $statement = mysqli_prepare($connection,
-        'SELECT players.display_name AS name, bests.best,
+        'SELECT ' . SHOWN_NAME . ' AS name, bests.best,
                 MIN(CASE WHEN scores.inputs IS NOT NULL THEN scores.id END) AS replay,
                 players.id = ? AS mine
          FROM (SELECT player_id, MAX(score) AS best FROM scores GROUP BY player_id HAVING MAX(won) = 0) AS bests
          JOIN scores ON scores.player_id = bests.player_id AND scores.score = bests.best
          JOIN players ON players.id = bests.player_id
-         GROUP BY players.id, players.display_name, bests.best
+         GROUP BY players.id, players.display_name, players.username, bests.best
          ORDER BY bests.best DESC, MIN(scores.created_at), name
          LIMIT ?');
     mysqli_stmt_bind_param($statement, 'ii', $player_id, $limit);
@@ -88,7 +92,7 @@ function best_score(mysqli $connection, int $player_id): ?array
 function saved_run(mysqli $connection, int $score_id): ?array
 {
     $statement = mysqli_prepare($connection,
-        'SELECT players.display_name AS name, scores.score, scores.inputs
+        'SELECT ' . SHOWN_NAME . ' AS name, scores.score, scores.inputs
          FROM scores JOIN players ON players.id = scores.player_id
          WHERE scores.id = ? AND scores.inputs IS NOT NULL');
     mysqli_stmt_bind_param($statement, 'i', $score_id);

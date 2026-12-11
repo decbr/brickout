@@ -20,6 +20,7 @@ Logging in is optional and only needed to get on the leaderboard. I ask Discord 
 
 - your Discord user ID, so I know it's the same you next time
 - your display name (or your username if you haven't set one), updated each time you log in
+- your username, updated each time you log in. It's only shown next to your display name when someone else on the leaderboard has the same display name, so you can be told apart
 - when you first logged in
 
 I never see your Discord password or email. The access token is used once, on the server, to read your name and ID, and then thrown away.

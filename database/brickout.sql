@@ -5,6 +5,7 @@ CREATE TABLE IF NOT EXISTS players (
     id INT PRIMARY KEY AUTO_INCREMENT,
     discord_id VARCHAR(20) UNIQUE NOT NULL,
     display_name VARCHAR(32) NOT NULL,
+    username VARCHAR(32) NULL,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 ) ENGINE = InnoDB;
 
@@ -28,3 +29,6 @@ ALTER TABLE scores ADD COLUMN IF NOT EXISTS mobile BOOLEAN NOT NULL DEFAULT FALS
 -- For a database made before spectating was added. Older scores have no inputs and can't be watched.
 -- MEDIUMTEXT because the 10-minute cap is 72,000 steps, too long for TEXT.
 ALTER TABLE scores ADD COLUMN IF NOT EXISTS inputs MEDIUMTEXT NULL AFTER mobile;
+
+-- For a database made before usernames were added. Each player's username is filled in at their next login.
+ALTER TABLE players ADD COLUMN IF NOT EXISTS username VARCHAR(32) NULL AFTER display_name;
