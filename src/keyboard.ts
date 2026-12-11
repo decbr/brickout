@@ -14,7 +14,7 @@ export function listenForHeldKeys(target: Window) {
     target.addEventListener('blur', () => heldKeys.clear());
 }
 
-export function listenForTouchButtons(buttons: Iterable<HTMLButtonElement>) {
+export function listenForTouchButtons(buttons: Iterable<HTMLButtonElement>, onPress: () => void) {
     for (const button of buttons) {
         const key = button.dataset.key!;
         const release = () => {
@@ -24,6 +24,7 @@ export function listenForTouchButtons(buttons: Iterable<HTMLButtonElement>) {
         button.addEventListener('pointerdown', (event) => {
             button.setPointerCapture(event.pointerId);
             heldKeys.add(key);
+            onPress();
             button.classList.add('held');
         });
         button.addEventListener('pointerup', release);

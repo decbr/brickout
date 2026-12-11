@@ -34,6 +34,7 @@ let averageScore: number | null = null;
 let unsavedScore = 0;
 let unsavedWin = false;
 let unsavedInputs = '';
+let unsavedMobile = false;
 
 async function requestLeaderboard(options?: RequestInit): Promise<LeaderboardResponse | ErrorResponse> {
     const response = await fetch(scoresUrl, { credentials: 'same-origin', ...options });
@@ -97,24 +98,25 @@ function showLeaderboard(leaderboard: LeaderboardResponse) {
     showPlayer();
 }
 
-function keepUnsaved(score: number, won: boolean, inputs: string) {
+function keepUnsaved(score: number, won: boolean, inputs: string, mobile: boolean) {
     if (score > unsavedScore || (won && !unsavedWin)) {
         unsavedScore = score;
         unsavedWin = won;
         unsavedInputs = inputs;
+        unsavedMobile = mobile;
     }
     showPlayer();
 }
 
-export async function submitScore(score: number, won: boolean, inputs: string) {
-    if (playerName === null) return keepUnsaved(score, won, inputs);
+export async function submitScore(score: number, won: boolean, inputs: string, mobile: boolean) {
+    if (playerName === null) return keepUnsaved(score, won, inputs, mobile);
 
     try {
-        const result = await requestLeaderboard({ method: 'POST', body: new URLSearchParams({ inputs }) });
-        if ('error' in result) return keepUnsaved(score, won, inputs);
+        const result = await requestLeaderboard({ method: 'POST', body: new URLSearchParams({ inputs, mobile: mobile ? '1' : '0' }) });
+        if ('error' in result) return keepUnsaved(score, won, inputs, mobile);
         showLeaderboard(result);
     } catch {
-        keepUnsaved(score, won, inputs);
+        keepUnsaved(score, won, inputs, mobile);
     }
 }
 
@@ -123,10 +125,12 @@ async function saveUnsavedScoreOnceLoggedIn() {
     const score = unsavedScore;
     const won = unsavedWin;
     const inputs = unsavedInputs;
+    const mobile = unsavedMobile;
     unsavedScore = 0;
     unsavedWin = false;
     unsavedInputs = '';
-    await submitScore(score, won, inputs);
+    unsavedMobile = false;
+    await submitScore(score, won, inputs, mobile);
 }
 
 async function refreshLeaderboard() {

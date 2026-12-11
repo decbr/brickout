@@ -27,6 +27,7 @@ const endingMessages: Record<Ending, string> = { won: wonMessage, brokeOut: brok
 
 let game = createGame(canvas.width, canvas.height);
 let inputs = '';
+let playedOnTouch = false;
 let unsimulatedSeconds = 0;
 let screenMessage: ScreenMessage | null = { headline: 'brickout', subtitle: 'press space to start' };
 
@@ -37,13 +38,14 @@ function showScore() {
 function endGame(ending: Ending) {
     const finalScore = score(game);
     screenMessage = { headline: endingMessages[ending], subtitle: `score ${finalScore} - press space` };
-    if (finalScore > 0) submitScore(finalScore, ending === 'won', inputs);
+    if (finalScore > 0) submitScore(finalScore, ending === 'won', inputs, playedOnTouch);
 }
 
 function playAgain() {
     if (screenMessage === null) return;
     game = createGame(canvas.width, canvas.height);
     inputs = '';
+    playedOnTouch = false;
     unsimulatedSeconds = 0;
     screenMessage = null;
     showScore();
@@ -92,7 +94,9 @@ function frame(currentTime: number) {
 }
 
 listenForHeldKeys(window);
-listenForTouchButtons(document.querySelectorAll<HTMLButtonElement>('.touch-controls button'));
+listenForTouchButtons(document.querySelectorAll<HTMLButtonElement>('.touch-controls button'), () => {
+    playedOnTouch = true;
+});
 window.addEventListener('keydown', (event) => {
     if (event.key === ' ') playAgain();
 });

@@ -13,11 +13,12 @@ function respond(int $status, array $body): never
     exit;
 }
 
-function save_score(mysqli $connection, int $player_id, int $score, bool $won): void
+function save_score(mysqli $connection, int $player_id, int $score, bool $won, bool $mobile): void
 {
-    $statement = mysqli_prepare($connection, 'INSERT INTO scores (player_id, score, won) VALUES (?, ?, ?)');
+    $statement = mysqli_prepare($connection, 'INSERT INTO scores (player_id, score, won, mobile) VALUES (?, ?, ?, ?)');
     $won_as_number = (int) $won;
-    mysqli_stmt_bind_param($statement, 'iii', $player_id, $score, $won_as_number);
+    $mobile_as_number = (int) $mobile;
+    mysqli_stmt_bind_param($statement, 'iiii', $player_id, $score, $won_as_number, $mobile_as_number);
     mysqli_stmt_execute($statement);
 }
 
@@ -72,7 +73,7 @@ try {
         $inputs = $_POST['inputs'] ?? '';
         $result = is_string($inputs) ? replay($inputs) : null;
         if ($result === null || $result['score'] === 0) respond(400, ['error' => "that score doesn't look right"]);
-        save_score($connection, $player_id, $result['score'], $result['won']);
+        save_score($connection, $player_id, $result['score'], $result['won'], ($_POST['mobile'] ?? '') === '1');
     }
 
     $average = $player_id === null ? null : average_score($connection, $player_id);
