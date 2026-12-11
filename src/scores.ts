@@ -10,6 +10,7 @@ interface Winner {
 
 interface LeaderboardResponse {
     name: string | null;
+    average: number | null;
     scores: LeaderboardEntry[];
     winners: Winner[];
 }
@@ -29,6 +30,7 @@ const winnersElement = document.querySelector<HTMLOListElement>('#winners')!;
 const losersElement = document.querySelector<HTMLOListElement>('#losers')!;
 
 let playerName: string | null = null;
+let averageScore: number | null = null;
 let unsavedScore = 0;
 let unsavedWin = false;
 
@@ -55,7 +57,8 @@ function showPlayer() {
             : ' to get on the leaderboard';
         playerElement.replaceChildren(createLink('sign in with discord', loginUrl, true), reason);
     } else {
-        playerElement.replaceChildren(`playing as ${playerName} - `, createLink('log out', logoutUrl, false));
+        const average = averageScore === null ? '' : ` - average score ${averageScore.toFixed(2)}`;
+        playerElement.replaceChildren(`playing as ${playerName}${average}`, document.createElement('br'), createLink('log out', logoutUrl, false));
     }
 }
 
@@ -87,6 +90,7 @@ function showLeaderboardsDown() {
 
 function showLeaderboard(leaderboard: LeaderboardResponse) {
     playerName = leaderboard.name;
+    averageScore = leaderboard.average;
     showRows(winnersElement, leaderboard.winners.map((winner) => createRow(winner.name, winner.first_won)), 'nobody has won yet');
     showRows(losersElement, leaderboard.scores.map((entry) => createRow(entry.name, String(entry.best))), 'no scores yet');
     showPlayer();

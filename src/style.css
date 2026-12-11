@@ -24,7 +24,8 @@ canvas {
 }
 .score { margin: 8px 0 0; font-size: 1.5rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 .hint { margin: 0; font-size: 0.9rem; color: var(--muted); }
-#player { margin: 8px 0 0; }
+#player { margin: 8px 0 0; line-height: 1.2; }
+#player br + a { padding-top: 0; }
 .board { width: min(100%, 320px); }
 ol { margin: 0; padding-left: 2em; text-align: left; }
 .board ol + h2 { margin-top: 24px; }

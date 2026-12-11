@@ -48,6 +48,16 @@ function top_scores(mysqli $connection): array
     return array_map(fn(array $row) => ['name' => $row['name'], 'best' => (int) $row['best']], $rows);
 }
 
+// Rounded to 2 decimal places; null when the player has no scores yet.
+function average_score(mysqli $connection, int $player_id): ?float
+{
+    $statement = mysqli_prepare($connection, 'SELECT ROUND(AVG(score), 2) AS average FROM scores WHERE player_id = ?');
+    mysqli_stmt_bind_param($statement, 'i', $player_id);
+    mysqli_stmt_execute($statement);
+    $average = mysqli_fetch_assoc(mysqli_stmt_get_result($statement))['average'];
+    return $average === null ? null : (float) $average;
+}
+
 resume_session_if_exists();
 $player_id = $_SESSION['player_id'] ?? null;
 $player_name = $_SESSION['player_name'] ?? null;
@@ -68,7 +78,8 @@ try {
         save_score($connection, $player_id, $score, $won);
     }
 
-    respond(200, ['name' => $player_name, 'scores' => top_scores($connection), 'winners' => winners($connection)]);
+    $average = $player_id === null ? null : average_score($connection, $player_id);
+    respond(200, ['name' => $player_name, 'average' => $average, 'scores' => top_scores($connection), 'winners' => winners($connection)]);
 } catch (mysqli_sql_exception) {
     respond(500, ['error' => 'the leaderboard is down']);
 }
