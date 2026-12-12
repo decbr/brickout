@@ -49,4 +49,4 @@ So... there's nothing to stop you from storing these moves and playing them back
 Unfortunately, due to this feature being thought of later on, only runs from after **11th Dec '26** have this feature.
 Hence why only some runs may display a spectate button.
 
-![teams.png](../../whats-this/teams.png)
+![teams.png](/teams.png)
