@@ -38,3 +38,15 @@ darn it. The whole thing runs in a html `<canvas>` element, and the scores datab
 I considered doing it in javascript to make it a truely classic web experience, decided against, typescript it is.
 
 Don't ask me which language handles database communication.
+
+## Spectate?
+
+Some leaderboard entries may have a 'Spectate' button to the left of the score. Due to the way your score is 
+authenticated as legitimate, your moves and the order in which you made them are sent to the server and checked.
+
+So... there's nothing to stop you from storing these moves and playing them back at a later date!
+
+Unfortunately, due to this feature being thought of later on, only runs from after **11th Dec '26** have this feature.
+Hence why only some runs may display a spectate button.
+
+![teams.png](../../whats-this/teams.png)
