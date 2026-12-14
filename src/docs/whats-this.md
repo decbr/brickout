@@ -8,7 +8,9 @@ This site is absolutely easier than the original. You get an achievement for com
 Almost nobody has this achievement; including me...
 
 I made this because I was so mad that I couldn't complete the original, I had to put my mind to something else, yet
-something still relevent. I hope you enjoy.
+something still relevent. I have since completed it. I hope you enjoy. 
+
+![achievement.png](../../public/achievement.png)
 
 ## How to play
 
